@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOODENG BMI 🦛💖</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์ Responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยแนวลายมือน่ารัก อ่านง่าย (Mali & Itim) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ตั้งค่าตัวแปรสีโทนพาสเทลละมุน + ตัวอักษรสีโกโก้เข้มอ่านง่าย */
+        :root {
+            --baby-blue-bg: #D6ECFF;
+            --pastel-pink: #FFB8D2;
+            --deep-pink: #D6336C;     /* สีชมพูเข้ม อ่านง่าย */
+            --deep-blue: #1D63B8;     /* สีฟ้าเข้ม อ่านง่าย */
+            --cocoa-text: #3E2723;    /* สีน้ำตาลโกโก้เข้ม แทนสีดำ */
+            --cocoa-sub: #5D4037;     /* สีน้ำตาลรอง */
+            --cream-paper: #FFFDF8;   /* สีกระดาษครีมนม */
+        }
+
+        body {
+            font-family: 'Mali', 'Itim', cursive;
+            background-color: var(--baby-blue-bg);
+            /* ลายตารางสมุดโน้ตสีขาวบางๆ ดูเหมือนสมุดวาดเขียน */
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.55) 2px, transparent 2px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 2px, transparent 2px);
+            background-size: 36px 36px;
+            color: var(--cocoa-text);
+            overflow-x: hidden;
+        }
+
+        /* กรอบหลักสไตล์สมุดสติกเกอร์น่ารักๆ ไม่ดูแข็งทื่อ */
+        .scrapbook-card {
+            background-color: var(--cream-paper);
+            border: 3px solid var(--cocoa-text);
+            border-radius: 32px;
+            box-shadow: 6px 6px 0px #9ECDF7;
+        }
+
+        /* หัวข้อหลักตัวหนา สีเข้มอ่านชัด มีขอบขาวเหมือนสติกเกอร์ */
+        .sticker-title {
+            font-family: 'Mali', cursive;
+            font-weight: 700;
+            color: var(--deep-pink);
+            text-shadow: 
+                -2px -2px 0 #FFFFFF,  
+                 2px -2px 0 #FFFFFF,
+                -2px  2px 0 #FFFFFF,
+                 2px  2px 0 #FFFFFF,
+                 0px  4px 0 #FFC2D9;
+        }
+
+        /* ช่องกรอกข้อมูลสไตล์ป้ายกระดาษขอบมน */
+        .cute-input-box {
+            background: #FFFFFF;
+            border: 2.5px solid var(--cocoa-text);
+            border-radius: 24px;
+            box-shadow: 3px 3px 0px var(--pastel-pink);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cute-input-box:focus-within {
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0px #FF8FB8;
+            background-color: #FFF9FB;
+        }
+
+        /* ปุ่มกดสไตล์สติกเกอร์ขอบเข้ม เด้งดึ๋งน่ารัก */
+        .btn-sticker {
+            border: 2.5px solid var(--cocoa-text);
+            border-radius: 9999px;
+            box-shadow: 0px 4px 0px var(--cocoa-text);
+            transition: all 0.12s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-sticker:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 6px 0px var(--cocoa-text);
+        }
+
+        .btn-sticker:active {
+            transform: translateY(3px);
+            box-shadow: 0px 1px 0px var(--cocoa-text);
+        }
+
+        /* การ์ดแสดงผลสีพาสเทลละมุน */
+        .result-board {
+            background: #F4F9FF;
+            border: 2.5px solid var(--cocoa-text);
+            border-radius: 28px;
+            box-shadow: 4px 4px 0px #B8DCFF;
+        }
+
+        /* กล่องคำพูดวาดมือของน้องหมูเด้ง */
+        .handdrawn-bubble {
+            position: relative;
+            background: #FFF0F5;
+            border: 2.5px solid var(--cocoa-text);
+            border-radius: 20px;
+            box-shadow: 2px 2px 0px var(--pastel-pink);
+        }
+
+        .handdrawn-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 9px 0;
+            border-style: solid;
+            border-color: var(--cocoa-text) transparent transparent transparent;
+        }
+
+        .handdrawn-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px 7px 0;
+            border-style: solid;
+            border-color: #FFF0F5 transparent transparent transparent;
+            z-index: 1;
+        }
+
+        /* แอนิเมชันดุ๊กดิ๊กเบาๆ ดูเป็นธรรมชาติ */
+        @keyframes gentleWiggle {
+            0%, 100% { transform: rotate(0deg) translateY(0); }
+            25% { transform: rotate(-2deg) translateY(-5px); }
+            75% { transform: rotate(2deg) translateY(-3px); }
+        }
+
+        .animate-moodeng {
+            animation: gentleWiggle 2.8s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .pop-in {
+            animation: popIn 0.3s ease-out forwards;
+        }
+
+        /* ซ่อนลูกศรขึ้นลงของ input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-center items-center p-3 sm:p-5 relative">
+
+    <!-- สติกเกอร์ตกแต่งมุมจอเล็กๆ น่ารัก -->
+    <div class="fixed top-3 left-4 text-3xl sm:text-4xl pointer-events-none select-none opacity-80">☁️</div>
+    <div class="fixed bottom-4 right-5 text-3xl sm:text-4xl pointer-events-none select-none opacity-80">🌸</div>
+
+    <!-- กล่องหลักแบบเต็มจอ สไตล์สมุดโน้ตคาวาอี้ -->
+    <main class="scrapbook-card w-full max-w-6xl min-h-[88vh] flex flex-col justify-between p-4 sm:p-6 lg:p-8 relative z-10">
+        
+        <!-- แถบหัวข้อด้านบน -->
+        <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[#D7CCC8]">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl">🦛</span>
+                <span class="text-lg sm:text-xl font-bold text-[#3E2723]">สมุดเช็กหุ่นกับน้องหมูเด้ง</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span class="bg-[#E3F2FD] text-[#1565C0] border border-[#90CAF9] px-3 py-1 rounded-full">💦 สวนสัตว์เปิดเขาเขียว</span>
+            </div>
+        </header>
+
+        <!-- กล่องแจ้งเตือน (ใช้แทน alert()) -->
+        <div id="alertBox" class="hidden my-2 p-3 rounded-2xl bg-[#FFEBEE] border-2 border-[#C62828] text-[#B71C1C] font-bold text-center text-base sm:text-lg pop-in">
+            <span id="alertText">⚠️ กรุณากรอกข้อมูลให้ครบและถูกต้องนะจ๊ะ!</span>
+        </div>
+
+        <!-- เนื้อหาหลัก: จัดวางเต็มจอ รองรับทั้งแนวตั้งและแนวนอน -->
+        <div class="my-auto py-3 grid grid-cols-1 landscape:grid-cols-12 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+            
+            <!-- ฝั่งซ้าย: ส่วนหัวข้อ ช่องกรอกข้อมูล และปุ่มกด (5 คอลัมน์) -->
+            <section class="landscape:col-span-5 md:col-span-5 flex flex-col items-center text-center space-y-4">
+                
+                <!-- โลโก้ชื่อแอปและคำโปรย -->
+                <div>
+                    <h1 class="sticker-title text-4xl sm:text-5xl lg:text-6xl leading-tight">
+                        Moo Deng <span class="text-[#1D63B8]">BMI</span>
+                    </h1>
+                    <p class="text-sm sm:text-base font-bold text-[#5D4037] mt-2 bg-[#FFEBF2] border border-[#FFB8D2] px-4 py-1 rounded-full inline-block">
+                        กรอกน้ำหนักกับส่วนสูงมาดูกันเลย ✨
+                    </p>
+                </div>
+
+                <!-- ฟอร์มกรอกข้อมูล -->
+                <div class="w-full max-w-sm space-y-3.5">
+                    <!-- ช่องกรอกน้ำหนัก -->
+                    <div class="cute-input-box px-5 py-3 text-left">
+                        <label for="weightInput" class="block text-sm sm:text-base font-bold text-[#C2185B]">
+                            ⚖️ น้ำหนัก (Weight)
+                        </label>
+                        <div class="flex items-center justify-between mt-1">
+                            <input type="number" id="weightInput" step="0.1" min="1" max="500" placeholder="เช่น 48.5" 
+                                class="w-full text-2xl sm:text-3xl font-bold text-[#3E2723] bg-transparent focus:outline-none placeholder-[#D7CCC8]">
+                            <span class="text-sm sm:text-base bg-[#FCE4EC] text-[#AD1457] border border-[#F48FB1] px-3 py-0.5 rounded-full font-bold">kg</span>
+                        </div>
+                    </div>
+
+                    <!-- ช่องกรอกส่วนสูง -->
+                    <div class="cute-input-box px-5 py-3 text-left">
+                        <label for="heightInput" class="block text-sm sm:text-base font-bold text-[#1565C0]">
+                            📏 ส่วนสูง (Height)
+                        </label>
+                        <div class="flex items-center justify-between mt-1">
+                            <input type="number" id="heightInput" step="0.1" min="30" max="300" placeholder="เช่น 160" 
+                                class="w-full text-2xl sm:text-3xl font-bold text-[#3E2723] bg-transparent focus:outline-none placeholder-[#D7CCC8]">
+                            <span class="text-sm sm:text-base bg-[#E3F2FD] text-[#1565C0] border border-[#90CAF9] px-3 py-0.5 rounded-full font-bold">cm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ปุ่มกด CHECKING และปุ่มล้างข้อมูล -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 w-full">
+                    <button id="checkBtn" onclick="calculateBMI()" 
+                        class="btn-sticker bg-[#FF9EC4] hover:bg-[#FF85B5] text-[#3E2723] text-xl sm:text-2xl font-bold px-8 py-3 flex items-center gap-2">
+                        <span>CHECKING</span>
+                        <span>💖</span>
+                    </button>
+
+                    <button id="resetBtn" onclick="resetForm()" title="ล้างข้อมูลเพื่อคำนวณใหม่"
+                        class="btn-sticker bg-[#BAE1FF] hover:bg-[#9FD3FF] text-[#3E2723] font-bold text-base sm:text-lg px-5 py-3 flex items-center gap-1.5">
+                        <span>🔄 ล้างค่า</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ฝั่งขวา: การ์ดแสดงผลขนาดใหญ่ + น้องหมูเด้งตัวใหญ่ + คำแนะนำสั้นๆ (7 คอลัมน์) -->
+            <section class="landscape:col-span-7 md:col-span-7 w-full">
+                <div id="resultCard" class="result-board p-4 sm:p-6 relative">
+                    
+                    <!-- แถบสถานะด้านบนการ์ด -->
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm sm:text-base font-bold bg-white border-2 border-[#3E2723] px-3.5 py-0.5 rounded-full text-[#3E2723]">
+                            ✨ ผลลัพธ์ของคุณ
+                        </span>
+                        <span id="statusBadge" class="text-sm sm:text-base font-bold px-4 py-0.5 rounded-full bg-white border-2 border-[#3E2723] text-[#3E2723]">
+                            รอเช็กหุ่นปัง...
+                        </span>
+                    </div>
+
+                    <!-- ส่วนแสดงตัวเลข BMI และตัวการ์ตูนหมูเด้งตัวใหญ่ -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-white border-2 border-[#D7CCC8] rounded-3xl p-4 sm:p-5">
+                        
+                        <!-- ตัวเลข BMI ทศนิยม 2 ตำแหน่ง (5 คอลัมน์) -->
+                        <div class="sm:col-span-5 text-center sm:text-left space-y-1">
+                            <p class="text-sm sm:text-base font-bold text-[#5D4037]">ค่า BMI ของคุณคือ</p>
+                            <div id="bmiNumber" class="text-6xl sm:text-7xl font-bold text-[#1D63B8] tracking-tight py-1">
+                                --.--
+                            </div>
+                            <div id="bmiCategoryText" class="text-lg sm:text-xl font-bold text-[#C2185B]">
+                                พร้อมเด้งหรือยัง?
+                            </div>
+                        </div>
+
+                        <!-- ตัวการ์ตูนหมูเด้งตัวใหญ่ + ข้อความกำลังใจกวนๆ (7 คอลัมน์) -->
+                        <div class="sm:col-span-7 flex flex-col items-center justify-center">
+                            <!-- กล่องคำพูดกวนๆ ของหมูเด้ง -->
+                            <div class="handdrawn-bubble px-4 py-2 mb-2 text-center w-full max-w-[270px]">
+                                <p id="moodengQuote" class="text-sm sm:text-base font-bold text-[#3E2723]">
+                                    "สวบขาพี่เลี้ยงแป๊บ! กรอกเลขมาเลย~"
+                                </p>
+                            </div>
+
+                            <!-- ตัวการ์ตูนหมูเด้งสไตล์วาดมือละมุน -->
+                            <div id="moodengAvatarContainer" class="w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center animate-moodeng">
+                                <!-- ค่าเริ่มต้น: หมูเด้งปกติ (สมส่วน สวมมงกุฎ) -->
+                                <svg viewBox="0 0 200 200" class="w-full h-full">
+                                    <ellipse cx="100" cy="182" rx="56" ry="9" fill="#E0E0E0"/>
+                                    <!-- ขาอ้วนป้อม -->
+                                    <rect x="65" y="146" width="22" height="28" rx="11" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                                    <rect x="113" y="146" width="22" height="28" rx="11" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                                    <!-- ลำตัว -->
+                                    <ellipse cx="100" cy="128" rx="48" ry="42" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <ellipse cx="100" cy="134" rx="32" ry="26" fill="#FFE0EB"/>
+                                    <!-- แขนป้อม -->
+                                    <ellipse cx="52" cy="125" rx="14" ry="10" transform="rotate(-25 52 125)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <ellipse cx="148" cy="125" rx="14" ry="10" transform="rotate(25 148 125)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <!-- หูกลม -->
+                                    <circle cx="66" cy="52" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <circle cx="66" cy="52" r="5" fill="#FFACC7"/>
+                                    <circle cx="134" cy="52" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <circle cx="134" cy="52" r="5" fill="#FFACC7"/>
+                                    <!-- หัว -->
+                                    <ellipse cx="100" cy="82" rx="42" ry="34" fill="#D4BEC2" stroke="#3E2723" stroke-width="3.5"/>
+                                    <!-- มงกุฎเล็ก -->
+                                    <polygon points="88,48 93,36 100,44 107,36 112,48" fill="#FFD54F" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <!-- ปาก/จมูกฮิปโป -->
+                                    <ellipse cx="100" cy="94" rx="34" ry="22" fill="#EBCED3" stroke="#3E2723" stroke-width="3.5"/>
+                                    <ellipse cx="88" cy="88" rx="4" ry="3" fill="#3E2723"/>
+                                    <ellipse cx="112" cy="88" rx="4" ry="3" fill="#3E2723"/>
+                                    <path d="M 86 100 Q 100 109 114 100" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                                    <!-- ตาแบ๊ว -->
+                                    <circle cx="78" cy="70" r="5.5" fill="#3E2723"/>
+                                    <circle cx="76.5" cy="68.5" r="2" fill="#FFFFFF"/>
+                                    <circle cx="122" cy="70" r="5.5" fill="#3E2723"/>
+                                    <circle cx="120.5" cy="68.5" r="2" fill="#FFFFFF"/>
+                                    <!-- แก้มชมพู -->
+                                    <ellipse cx="68" cy="82" rx="7" ry="4.5" fill="#FF8FAB"/>
+                                    <ellipse cx="132" cy="82" rx="7" ry="4.5" fill="#FF8FAB"/>
+                                    <!-- หยดน้ำ -->
+                                    <path d="M 155 58 Q 160 68 155 72 Q 150 68 155 58 Z" fill="#90CAF9" stroke="#3E2723" stroke-width="2"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- คำแนะนำสั้นๆ กระชับ สีเข้มอ่านง่าย -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <!-- แนะนำอาหารสั้นๆ -->
+                        <div class="bg-[#FFF0F5] border-2 border-[#3E2723] rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                            <span class="text-2xl">🥗</span>
+                            <div>
+                                <div class="font-bold text-sm sm:text-base text-[#C2185B]">อาหารที่ควรทาน</div>
+                                <p id="foodAdvice" class="text-sm sm:text-base font-medium text-[#3E2723]">ผักผลไม้สด & ดื่มน้ำเยอะๆ</p>
+                            </div>
+                        </div>
+
+                        <!-- แนะนำกีฬาสั้นๆ -->
+                        <div class="bg-[#E3F2FD] border-2 border-[#3E2723] rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                            <span class="text-2xl">🏃‍♀️</span>
+                            <div>
+                                <div class="font-bold text-sm sm:text-base text-[#1565C0]">กีฬาที่ควรเล่น</div>
+                                <p id="sportAdvice" class="text-sm sm:text-base font-medium text-[#3E2723]">วิ่งดุ๊กดิ๊ก เดินเร็ว หรือว่ายน้ำ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- แถบด้านล่าง -->
+        <footer class="text-center text-xs sm:text-sm font-medium text-[#5D4037] pt-2">
+            💖 ออกแบบด้วยรักจากน้องหมูเด้ง • สูตร BMI = น้ำหนัก (kg) ÷ [ส่วนสูง (cm) ÷ 100]²
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * สร้างภาพ SVG ของน้องหมูเด้งตามสถานะร่างกาย (ผอม / ปกติ / อ้วน)
+         */
+        function getMoodengSVG(type) {
+            if (type === 'thin') {
+                // หมูเด้งผอม: ตัวเพรียวบาง ตาโตอ้อนขอผักบุ้ง
+                return `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <ellipse cx="100" cy="182" rx="40" ry="8" fill="#E0E0E0"/>
+                    <rect x="76" y="145" width="14" height="32" rx="7" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <rect x="110" y="145" width="14" height="32" rx="7" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="126" rx="28" ry="38" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="130" rx="17" ry="24" fill="#FFE0EB"/>
+                    <ellipse cx="64" cy="112" rx="14" ry="7" transform="rotate(-40 64 112)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="136" cy="112" rx="14" ry="7" transform="rotate(40 136 112)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="72" cy="52" r="9" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="128" cy="52" r="9" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="80" rx="34" ry="32" fill="#D4BEC2" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="92" rx="28" ry="18" fill="#EBCED3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="90" cy="87" rx="3.5" ry="2.5" fill="#3E2723"/>
+                    <ellipse cx="110" cy="87" rx="3.5" ry="2.5" fill="#3E2723"/>
+                    <ellipse cx="100" cy="99" rx="6" ry="4" fill="#FF8FAB" stroke="#3E2723" stroke-width="2.5"/>
+                    <circle cx="82" cy="68" r="6.5" fill="#3E2723"/>
+                    <circle cx="80" cy="66" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="118" cy="68" r="6.5" fill="#3E2723"/>
+                    <circle cx="116" cy="66" r="2.5" fill="#FFFFFF"/>
+                    <ellipse cx="73" cy="80" rx="6" ry="3.5" fill="#FF8FAB"/>
+                    <ellipse cx="127" cy="80" rx="6" ry="3.5" fill="#FF8FAB"/>
+                    <path d="M 150 65 Q 168 50 165 72 Q 150 78 150 65 Z" fill="#81C784" stroke="#3E2723" stroke-width="2.5"/>
+                </svg>`;
+            } else if (type === 'chubby') {
+                // หมูเด้งอ้วน: ตัวกลมปุ๊กปิ๊กแก้มยุ้ย พุงกลมบ๊อก
+                return `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <ellipse cx="100" cy="184" rx="75" ry="10" fill="#E0E0E0"/>
+                    <rect x="52" y="152" width="28" height="24" rx="12" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <rect x="120" y="152" width="28" height="24" rx="12" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="126" rx="68" ry="48" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="134" rx="48" ry="32" fill="#FFE0EB"/>
+                    <ellipse cx="34" cy="126" rx="15" ry="12" transform="rotate(-15 34 126)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="166" cy="126" rx="15" ry="12" transform="rotate(15 166 126)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="60" cy="48" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="140" cy="48" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="78" rx="52" ry="36" fill="#D4BEC2" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="92" rx="42" ry="24" fill="#EBCED3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="86" cy="86" rx="4.5" ry="3.5" fill="#3E2723"/>
+                    <ellipse cx="114" cy="86" rx="4.5" ry="3.5" fill="#3E2723"/>
+                    <path d="M 84 100 Q 100 108 116 100" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 70 68 Q 78 60 86 68" fill="none" stroke="#3E2723" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M 114 68 Q 122 60 130 68" fill="none" stroke="#3E2723" stroke-width="3.5" stroke-linecap="round"/>
+                    <ellipse cx="62" cy="82" rx="10" ry="6" fill="#FF8FAB"/>
+                    <ellipse cx="138" cy="82" rx="10" ry="6" fill="#FF8FAB"/>
+                    <path d="M 162 52 Q 168 62 162 67 Q 156 62 162 52 Z" fill="#90CAF9" stroke="#3E2723" stroke-width="2.5"/>
+                </svg>`;
+            } else {
+                // หมูเด้งปกติ (สมส่วน สวมมงกุฎ)
+                return `
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <ellipse cx="100" cy="182" rx="56" ry="9" fill="#E0E0E0"/>
+                    <rect x="65" y="146" width="22" height="28" rx="11" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <rect x="113" y="146" width="22" height="28" rx="11" fill="#B59B9F" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="128" rx="48" ry="42" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="100" cy="134" rx="32" ry="26" fill="#FFE0EB"/>
+                    <ellipse cx="52" cy="125" rx="14" ry="10" transform="rotate(-25 52 125)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="148" cy="125" rx="14" ry="10" transform="rotate(25 148 125)" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="66" cy="52" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="66" cy="52" r="5" fill="#FFACC7"/>
+                    <circle cx="134" cy="52" r="10" fill="#C7AFB3" stroke="#3E2723" stroke-width="3.5"/>
+                    <circle cx="134" cy="52" r="5" fill="#FFACC7"/>
+                    <ellipse cx="100" cy="82" rx="42" ry="34" fill="#D4BEC2" stroke="#3E2723" stroke-width="3.5"/>
+                    <polygon points="88,48 93,36 100,44 107,36 112,48" fill="#FFD54F" stroke="#3E2723" stroke-width="2.5" stroke-linejoin="round"/>
+                    <ellipse cx="100" cy="94" rx="34" ry="22" fill="#EBCED3" stroke="#3E2723" stroke-width="3.5"/>
+                    <ellipse cx="88" cy="88" rx="4" ry="3" fill="#3E2723"/>
+                    <ellipse cx="112" cy="88" rx="4" ry="3" fill="#3E2723"/>
+                    <path d="M 86 100 Q 100 109 114 100" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="78" cy="70" r="5.5" fill="#3E2723"/>
+                    <circle cx="76.5" cy="68.5" r="2" fill="#FFFFFF"/>
+                    <circle cx="122" cy="70" r="5.5" fill="#3E2723"/>
+                    <circle cx="120.5" cy="68.5" r="2" fill="#FFFFFF"/>
+                    <ellipse cx="68" cy="82" rx="7" ry="4.5" fill="#FF8FAB"/>
+                    <ellipse cx="132" cy="82" rx="7" ry="4.5" fill="#FF8FAB"/>
+                    <path d="M 155 58 Q 160 68 155 72 Q 150 68 155 58 Z" fill="#90CAF9" stroke="#3E2723" stroke-width="2"/>
+                </svg>`;
+            }
+        }
+
+        function showAlert(message) {
+            const alertBox = document.getElementById('alertBox');
+            const alertText = document.getElementById('alertText');
+            alertText.textContent = message;
+            alertBox.classList.remove('hidden');
+            alertBox.classList.remove('pop-in');
+            void alertBox.offsetWidth;
+            alertBox.classList.add('pop-in');
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').classList.add('hidden');
+        }
+
+        function calculateBMI() {
+            try {
+                const weightInput = document.getElementById('weightInput').value.trim();
+                const heightInput = document.getElementById('heightInput').value.trim();
+
+                if (weightInput === '' || heightInput === '') {
+                    showAlert('⚠️ อุ๊ย! ลืมกรอกน้ำหนักหรือส่วนสูงหรือเปล่าจ๊ะ? กรอกให้ครบก่อนน้า~');
+                    return;
+                }
+
+                const weight = parseFloat(weightInput);
+                const heightCm = parseFloat(heightInput);
+
+                if (isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                    showAlert('⚠️ ตัวเลขไม่ถูกต้องจ้า! น้ำหนักและส่วนสูงต้องมากกว่า 0 นะคะ');
+                    return;
+                }
+
+                if (weight > 500 || heightCm < 30 || heightCm > 300) {
+                    showAlert('⚠️ เอ๊ะ! ตัวเลขดูแปลกๆ น้า ลองเช็กหน่วยน้ำหนัก (kg) และส่วนสูง (cm) อีกทีจ้า');
+                    return;
+                }
+
+                hideAlert();
+
+                // คำนวณ BMI = น้ำหนัก (kg) ÷ (ส่วนสูง (cm) / 100)^2
+                const heightM = heightCm / 100;
+                const bmi = weight / (heightM * heightM);
+                const bmiFormatted = bmi.toFixed(2);
+
+                const bmiNumberEl = document.getElementById('bmiNumber');
+                const statusBadgeEl = document.getElementById('statusBadge');
+                const categoryTextEl = document.getElementById('bmiCategoryText');
+                const quoteEl = document.getElementById('moodengQuote');
+                const avatarContainer = document.getElementById('moodengAvatarContainer');
+                const foodAdviceEl = document.getElementById('foodAdvice');
+                const sportAdviceEl = document.getElementById('sportAdvice');
+                const resultCard = document.getElementById('resultCard');
+
+                let mascotType = 'normal';
+                let badgeText = '';
+                let badgeBg = '';
+                let categoryText = '';
+                let numberColor = '#1D63B8';
+                let categoryColor = '#C2185B';
+                let quote = '';
+                let food = '';
+                let sport = '';
+
+                if (bmi < 18.5) {
+                    mascotType = 'thin';
+                    badgeText = '🍃 ผอมเพรียว';
+                    badgeBg = '#DCEDC8';
+                    categoryText = 'ผอมไปนิดนึงน้า!';
+                    numberColor = '#2E7D32';
+                    categoryColor = '#2E7D32';
+                    quote = '"ผอมเกินไปแล้ว! มาแบ่งกะละมังผักบุ้งกับหนูเร็ว เดี๋ยวปลิว!"';
+                    food = 'เน้นอกไก่ ไข่ต้ม นม อะโวคาโด และถั่ว';
+                    sport = 'เวทเทรนนิ่ง หรือโยคะ สร้างกล้ามเนื้อ';
+                } else if (bmi >= 18.5 && bmi < 23.0) {
+                    mascotType = 'normal';
+                    badgeText = '👑 หุ่นปังสมส่วน';
+                    badgeBg = '#FCE4EC';
+                    categoryText = 'ไม่อ้วน! หุ่นดีเริสสุดๆ';
+                    numberColor = '#C2185B';
+                    categoryColor = '#C2185B';
+                    quote = '"เริสมากแม่! หุ่นเป๊ะขนาดนี้ รับมงกุฎความเด้งไปเลย!"';
+                    food = 'ทานครบ 5 หมู่ ผักผลไม้ และดื่มน้ำเยอะๆ';
+                    sport = 'วิ่งจ๊อกกิ้ง ว่ายน้ำ หรือเต้นวันละ 30 นาที';
+                } else if (bmi >= 23.0 && bmi < 25.0) {
+                    mascotType = 'chubby';
+                    badgeText = '🍑 อวบระยะน่ารัก';
+                    badgeBg = '#FFE0B2';
+                    categoryText = 'อวบขึ้นมานิดนึงแล้วนะ!';
+                    numberColor = '#E65100';
+                    categoryColor = '#E65100';
+                    quote = '"อุ๊ย! แก้มเริ่มยุ้ยเหมือนหนูแล้วนะ ลดชานมไข่มุกสักแก้วไหมจ๊ะ?"';
+                    food = 'ลดของทอด น้ำหวาน เน้นปลานึ่ง & สลัดผัก';
+                    sport = 'เดินเร็ว กระโดดเชือก หรือเล่นฮูลาฮุป';
+                } else {
+                    mascotType = 'chubby';
+                    badgeText = '🦛 ตุ้ยนุ้ยเกินพิกัด';
+                    badgeBg = '#FFCDD2';
+                    categoryText = 'อ้วนมาก! เด้งเกินเกณฑ์แล้ว';
+                    numberColor = '#C62828';
+                    categoryColor = '#C62828';
+                    quote = '"โอ้โห! เด้งแข่งกับหนูเลยนะเนี่ย ลุกมาวิ่งดุ๊กดิ๊กด่วนๆ!"';
+                    food = 'งดของมันของหวาน เน้นโปรตีนและผักต้ม';
+                    sport = 'ว่ายน้ำ เดินในน้ำ หรือปั่นจักรยาน';
+                }
+
+                bmiNumberEl.textContent = bmiFormatted;
+                bmiNumberEl.style.color = numberColor;
+                statusBadgeEl.textContent = badgeText;
+                statusBadgeEl.style.backgroundColor = badgeBg;
+                categoryTextEl.textContent = categoryText;
+                categoryTextEl.style.color = categoryColor;
+                quoteEl.textContent = quote;
+                foodAdviceEl.textContent = food;
+                sportAdviceEl.textContent = sport;
+                avatarContainer.innerHTML = getMoodengSVG(mascotType);
+
+                resultCard.classList.remove('pop-in');
+                void resultCard.offsetWidth;
+                resultCard.classList.add('pop-in');
+
+                if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+                    resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการคำนวณ BMI:', error);
+                showAlert('⚠️ เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้งนะคะ');
+            }
+        }
+
+        function resetForm() {
+            hideAlert();
+            document.getElementById('weightInput').value = '';
+            document.getElementById('heightInput').value = '';
+            
+            document.getElementById('bmiNumber').textContent = '--.--';
+            document.getElementById('bmiNumber').style.color = '#1D63B8';
+            document.getElementById('statusBadge').textContent = 'รอเช็กหุ่นปัง...';
+            document.getElementById('statusBadge').style.backgroundColor = '#FFFFFF';
+            document.getElementById('bmiCategoryText').textContent = 'พร้อมเด้งหรือยัง?';
+            document.getElementById('bmiCategoryText').style.color = '#C2185B';
+            document.getElementById('moodengQuote').textContent = '"สวบขาพี่เลี้ยงแป๊บ! กรอกเลขมาเลย~"';
+            document.getElementById('foodAdvice').textContent = 'ผักผลไม้สด & ดื่มน้ำเยอะๆ';
+            document.getElementById('sportAdvice').textContent = 'วิ่งดุ๊กดิ๊ก เดินเร็ว หรือว่ายน้ำ';
+            document.getElementById('moodengAvatarContainer').innerHTML = getMoodengSVG('normal');
+
+            document.getElementById('weightInput').focus();
+        }
+
+        document.getElementById('weightInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('heightInput').focus();
+            }
+        });
+
+        document.getElementById('heightInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateBMI();
+            }
+        });
+    </script>
+</body>
+</html>
